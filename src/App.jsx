@@ -4,6 +4,7 @@ import './App.css'
 import 'react-toastify/dist/ReactToastify.css'
 import Header from './layout/Header'
 import PageContent from './layout/PageContent'
+import Footer from './layout/Footer'
 
 export default function App() {
   return (
@@ -11,6 +12,7 @@ export default function App() {
       <div className="min-h-screen flex flex-col">
         <Header />
         <PageContent />
+        <Footer />
       </div>
       <ToastContainer position="top-right" autoClose={3000} />
     </BrowserRouter>
