@@ -11,6 +11,10 @@ const products = [
     { id: 6, name: 'Lightweight Sweater', department: 'New Arrivals', originalPrice: 32.00, price: 22.00 },
     { id: 7, name: 'Urban Hoodie', department: 'Men Collection', originalPrice: 48.00, price: 34.00 },
     { id: 8, name: 'Printed Cotton Tee', department: 'Casual Wear', originalPrice: 24.00, price: 16.00 },
+    { id: 9, name: 'Linen Button-Up Shirt', department: 'Men Collection', originalPrice: 36.00, price: 25.00 },
+    { id: 10, name: 'Floral Midi Dress', department: 'Women Collection', originalPrice: 52.00, price: 39.00 },
+    { id: 11, name: 'Classic Trench Coat', department: 'New Arrivals', originalPrice: 78.00, price: 59.00 },
+    { id: 12, name: 'Relaxed Fit Trousers', department: 'Casual Wear', originalPrice: 44.00, price: 32.00 },
 ].map((product) => ({
     ...product,
     image: productCoverImage,

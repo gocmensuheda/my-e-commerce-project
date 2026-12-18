@@ -65,7 +65,7 @@ export default function HomePage() {
                 </div>
                 <div className="mx-auto w-full max-w-[1050px] px-10 md:px-6 xl:px-0">
                     <ul className='flex flex-wrap justify-between gap-y-8'>
-                        {products.map((product) => (
+                        {products.slice(0, 8).map((product) => (
                             <li key={product.id} className='w-full sm:w-[48%] lg:w-[22%]'>
                                 <Link to="/" className="block w-full">
                                     <ProductCard product={product} />
