@@ -1,4 +1,5 @@
-import { Heart, Mail, Phone, Search, ShoppingCart, UserRound } from 'lucide-react'
+import { Heart, Mail, Menu, Phone, Search, ShoppingCart, UserRound, X } from 'lucide-react'
+import { useState } from 'react'
 import {
     FaFacebookF,
     FaInstagram,
@@ -8,6 +9,8 @@ import {
 import { Link } from "react-router-dom";
 
 export default function Header() {
+    const [isMenuOpen, setIsMenuOpen] = useState(false)
+
     return (
         <header className="w-full bg-white text-[#252B42]">
             {/* üst kısım */}
@@ -44,40 +47,38 @@ export default function Header() {
                         <Link to="/" aria-label="Cart">
                             <ShoppingCart aria-hidden="true" className="h-6 w-6" />
                         </Link>
-                        <svg
-                            aria-hidden="true"
-                            className="h-6 w-6 md:hidden"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
+                        <button
+                            type="button"
+                            aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+                            aria-expanded={isMenuOpen}
+                            aria-controls="mobile-navigation"
+                            onClick={() => setIsMenuOpen((open) => !open)}
                         >
-                            <path d="M3 6h18M7 12h14M11 18h10" />
-                        </svg>
+                            {isMenuOpen
+                                ? <X aria-hidden="true" className="h-6 w-6" />
+                                : <Menu aria-hidden="true" className="h-6 w-6" />}
+                        </button>
                     </div>
                 </div>
-                <nav aria-label="Primary navigation" className="mt-16 md:mt-0">
-                    <ul className="flex flex-col items-center gap-8 text-3xl text-[#737373] md:hidden">
+                <nav aria-label="Primary navigation" className="mt-4 w-full md:mt-0 md:w-auto">
+                    <ul
+                        id="mobile-navigation"
+                        className={`${isMenuOpen ? 'flex' : 'hidden'} flex-col items-center gap-8 py-4 text-3xl text-[#737373] md:hidden`}
+                    >
                         <li>
-                            <Link to="/">
-                                Home
-                            </Link>
+                            <Link to="/" onClick={() => setIsMenuOpen(false)}>Home</Link>
                         </li>
                         <li>
-                            <Link to="/">
-                                Product
-                            </Link>
+                            <Link to="/shop" onClick={() => setIsMenuOpen(false)}>Shop</Link>
                         </li>
                         <li>
-                            <Link to="/">
-                                Pricing
-                            </Link>
+                            <Link to="/" onClick={() => setIsMenuOpen(false)}>Product</Link>
                         </li>
                         <li>
-                            <Link to="/">
-                                Contact
-                            </Link>
+                            <Link to="/" onClick={() => setIsMenuOpen(false)}>Pricing</Link>
+                        </li>
+                        <li>
+                            <Link to="/" onClick={() => setIsMenuOpen(false)}>Contact</Link>
                         </li>
                     </ul>
                     <ul className="hidden items-center gap-6 text-sm text-[#252B42] md:flex">
