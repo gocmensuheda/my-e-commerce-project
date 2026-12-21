@@ -96,6 +96,51 @@ export default function ProductDetailPage() {
 
                 </div>
             </section>
+            <section className='bg-white pt-8'>
+                <div className='mx-auto flex w-full max-w-[1050px] items-center justify-center gap-4 border-b border-[#E8E8E8] px-6 pb-4 md:gap-8'>
+                    <button type='button' className='whitespace-nowrap text-sm font-bold text-[#737373] md:text-xs'>
+                        Description
+                    </button>
+                    <button type='button' className='whitespace-nowrap text-sm font-bold text-[#737373] md:text-xs'>
+                        Additional Information
+                    </button>
+                    <button type='button' className='whitespace-nowrap text-sm font-bold text-[#737373] md:text-xs'>
+                        Reviews (<span className='text-[#23856D]'>{product.reviewCount}</span>)
+                    </button>
+                </div>
+            </section>
+            <section aria-label='Product description' className="bg-white py-8">
+                <div className='mx-auto flex w-full max-w-[1050px] flex-col items-start gap-8 px-6 md:flex-row'>
+                    <figure className='w-full md:w-[30%] md:shrink-0'>
+                        <img className='h-auto w-full object-cover' src={product.image} alt={product.name} />
+                    </figure>
+                    <div className='w-full md:w-[30%]'>
+                        <h2 className='text-2xl! font-bold! text-[#252B42]! md:text-base!'>the quick fox jumps over</h2>
+                        <p>{product.description}</p>
+                        <p>{product.description}</p>
+                        <p>{product.description}</p>
+                    </div>
+                    <div className='w-full md:flex-1'>
+                        <section>
+                            <h2 className='text-2xl! font-bold! text-[#252B42]! md:text-base!'>the quick fox jumps over</h2>
+                            <ul>
+                                <li>the quick fox jumps over the lazy dog</li>
+                                <li>the quick fox jumps over the lazy dog</li>
+                                <li>the quick fox jumps over the lazy dog</li>
+                                <li>the quick fox jumps over the lazy dog</li>
+                            </ul>
+                        </section>
+                        <section>
+                            <h2 className='text-2xl! font-bold! text-[#252B42]! md:text-base!'>the quick fox jumps over</h2>
+                            <ul>
+                                <li>the quick fox jumps over the lazy dog</li>
+                                <li>the quick fox jumps over the lazy dog</li>
+                                <li>the quick fox jumps over the lazy dog</li>
+                            </ul>
+                        </section>
+                    </div>
+                </div>
+            </section>
         </>
     )
 }
