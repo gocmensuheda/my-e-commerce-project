@@ -89,7 +89,9 @@ export default function ShopPage() {
                 <ul aria-label="Products" className="flex flex-wrap gap-y-12 md:-mx-4">
                     {products.map((product) => (
                         <li key={product.id} className="w-full md:w-1/4 md:px-4">
-                            <ProductCard product={product} />
+                            <Link to={`/product/${product.id}`} className="block">
+                                <ProductCard product={product} />
+                            </Link>
                         </li>
                     ))}
                 </ul>
