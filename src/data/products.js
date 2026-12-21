@@ -1,6 +1,8 @@
 import productCoverImage from '../assets/images/product-cover-5.png'
 
 const productColors = ['#23A6F0', '#23856D', '#E77C40', '#252B42']
+const productDescription =
+    'Met minim Mollie non desert Alamo est sit cliquey dolor do met sent. RELIT official consequent door ENIM RELIT Mollie. Excitation venial consequent sent nostrum met.'
 
 const products = [
     { id: 1, name: 'Graphic Design', department: 'English Department', originalPrice: 16.48, price: 6.48 },
@@ -19,6 +21,10 @@ const products = [
     ...product,
     image: productCoverImage,
     colors: productColors,
+    description: productDescription,
+    rating: 4,
+    reviewCount: 10,
+    inStock: true,
 }))
 
 export default products
