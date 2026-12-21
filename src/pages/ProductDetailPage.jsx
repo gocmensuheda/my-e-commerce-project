@@ -1,6 +1,8 @@
 import { ChevronRight, Eye, Heart, ShoppingCart, Star } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import products from '../data/products';
+import ProductCard from '../components/ProductCard'
+import ClientLogos from '../components/ClientLogos'
 
 export default function ProductDetailPage() {
     const { id } = useParams();
@@ -141,6 +143,23 @@ export default function ProductDetailPage() {
                     </div>
                 </div>
             </section>
+            <section className='bg-[#FAFAFA] py-12 md:py-8'>
+                <div className='mx-auto w-full max-w-[1050px] px-6'>
+                    <h2 className='mb-6 border-b border-[#E8E8E8] pb-4 text-center text-2xl! font-bold! text-[#252B42]! md:text-left md:text-base!'>
+                        BESTSELLER PRODUCTS
+                    </h2>
+                    <ul className='flex flex-wrap justify-between gap-y-8'>
+                        {products.slice(0, 8).map((product) => (
+                            <li key={product.id} className='w-full min-w-0 sm:w-[48%] md:w-[22%]'>
+                                <Link to={`/product/${product.id}`} className='block w-full bg-white'>
+                                    <ProductCard product={product} />
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            </section>
+            <ClientLogos />
         </>
     )
 }
