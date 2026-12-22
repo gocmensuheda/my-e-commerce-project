@@ -78,7 +78,7 @@ export default function Header() {
                             <Link to="/" onClick={() => setIsMenuOpen(false)}>Pricing</Link>
                         </li>
                         <li>
-                            <Link to="/" onClick={() => setIsMenuOpen(false)}>Contact</Link>
+                            <Link to="/contact" onClick={() => setIsMenuOpen(false)}>Contact</Link>
                         </li>
                     </ul>
                     <ul className="hidden items-center gap-6 text-sm text-[#252B42] md:flex">
@@ -95,7 +95,7 @@ export default function Header() {
                             <Link to="/">Blog</Link>
                         </li>
                         <li>
-                            <Link to="/">Contact</Link>
+                            <Link to="/contact">Contact</Link>
                         </li>
                         <li>
                             <Link to="/">Pages</Link>
