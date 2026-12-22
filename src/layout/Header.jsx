@@ -75,7 +75,7 @@ export default function Header() {
                             <Link to="/" onClick={() => setIsMenuOpen(false)}>Product</Link>
                         </li>
                         <li>
-                            <Link to="/" onClick={() => setIsMenuOpen(false)}>Pricing</Link>
+                            <Link to="/team" onClick={() => setIsMenuOpen(false)}>Team</Link>
                         </li>
                         <li>
                             <Link to="/contact" onClick={() => setIsMenuOpen(false)}>Contact</Link>
@@ -98,7 +98,7 @@ export default function Header() {
                             <Link to="/contact">Contact</Link>
                         </li>
                         <li>
-                            <Link to="/">Pages</Link>
+                            <Link to="/team">Team</Link>
                         </li>
                     </ul>
                 </nav>
