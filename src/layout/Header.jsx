@@ -89,7 +89,7 @@ export default function Header() {
                             <Link to="/shop">Shop</Link>
                         </li>
                         <li>
-                            <Link to="/">About</Link>
+                            <Link to="/about">About</Link>
                         </li>
                         <li>
                             <Link to="/">Blog</Link>
