@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
 import shoppingImage from '../assets/images/about1.png'
 import videoOverlayImage from '../assets/images/about2.png'
+import ctaImage from '../assets/images/about3.png'
+import ClientLogos from '../components/ClientLogos'
 import TeamCard from '../components/TeamCard'
 import team from '../data/team'
 
@@ -99,16 +101,51 @@ export default function AboutPage() {
                         Problems trying to resolve the conflict between the two major realms of Classical physics:
                         Newtonian mechanics
                     </p>
-                    <div>
-                        <ul>
-                            {team.slice(0, 3).map((member) => (
-                                <li key={member.id}>
-                                    <TeamCard member={member} />
-                                </li>
-                            ))}
-                        </ul>
+                </div>
+                <ul aria-label="Featured team members" className="mx-auto mt-12 grid w-full max-w-[1050px] grid-cols-1 justify-items-center gap-y-12 md:grid-cols-3 md:gap-x-6">
+                    {team.slice(0, 3).map((member) => (
+                        <li key={member.id} className="w-full max-w-[320px] md:max-w-none">
+                            <TeamCard member={member} />
+                        </li>
+                    ))}
+                </ul>
+            </section>
+            <section aria-labelledby="companies-heading" className="bg-[#FAFAFA] px-6 pt-16 text-center">
+                <div className="mx-auto flex max-w-[600px] flex-col items-center gap-4">
+                    <h2 id="companies-heading" className="my-0! text-4xl! font-bold! leading-tight! text-[#252B42]! md:text-2xl!">
+                        Big Companies Are Here
+                    </h2>
+                    <p className="max-w-[320px] text-sm leading-5 text-[#737373]">
+                        Problems trying to resolve the conflict between the two major realms of Classical physics:
+                        Newtonian mechanics
+                    </p>
+                </div>
+            </section>
+            <ClientLogos />
+            <section aria-labelledby="work-with-us-heading" className="grid bg-[#2F7CC3] text-white md:min-h-[500px] md:grid-cols-[59%_41%]">
+                <div className="flex flex-col items-center justify-center px-6 py-20 text-center md:items-start md:px-12 md:py-16 md:text-left lg:px-20">
+                    <div className="w-full max-w-[440px]">
+                        <p className="text-sm font-bold">WORK WITH US</p>
+                        <h2 id="work-with-us-heading" className="my-6! text-[40px]! font-bold! leading-tight! text-white!">
+                            Now Let’s grow Yours
+                        </h2>
+                        <p className="max-w-[440px] text-sm leading-5">
+                            The gradual accumulation of information about atomic and small-scale behavior during the
+                            first quarter of the 20th
+                        </p>
+                        <Link
+                            to="/contact"
+                            className="mt-6 inline-flex h-[52px] min-w-[130px] items-center justify-center rounded border border-white px-6 text-sm font-bold text-white"
+                        >
+                            Button
+                        </Link>
                     </div>
                 </div>
+                <img
+                    src={ctaImage}
+                    alt="Woman wearing a pink sweater"
+                    className="hidden h-full min-h-[500px] w-full object-cover object-top md:block"
+                />
             </section>
         </>
     )
