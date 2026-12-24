@@ -103,7 +103,7 @@ export default function Header() {
                     </ul>
                 </nav>
                 <div className="hidden items-center gap-4 text-[#23A6F0] md:ml-auto md:flex">
-                    <Link to="/" className="inline-flex items-center gap-1">
+                    <Link to="/signup" className="inline-flex items-center gap-1">
                         <UserRound aria-hidden="true" className="h-4 w-4" />
                         <span>Login / Register</span>
                     </Link>
