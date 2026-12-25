@@ -1,24 +1,48 @@
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { useState, useEffect } from "react";
 import api from '../api/axiosInstance'
+
+function isValidIban(value) {
+    const iban = value.replace(/\s/g, "").toUpperCase()
+    if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(iban)) return false
+
+    const rearrangedIban = `${iban.slice(4)}${iban.slice(0, 4)}`
+    const numericIban = rearrangedIban.replace(/[A-Z]/g, (letter) =>
+        String(letter.charCodeAt(0) - 55)
+    )
+    let remainder = 0
+
+    for (const digit of numericIban) {
+        remainder = (remainder * 10 + Number(digit)) % 97
+    }
+
+    return remainder === 1
+}
 
 export default function SignupPage() {
     const [roles, setRoles] = useState([]);
     const [rolesError, setRolesError] = useState("");
-    const { register, handleSubmit, getValues, formState: { errors }, } = useForm({ defaultValues: { role_id: "3", }, })
+    const { register, handleSubmit, getValues, setValue, control, formState: { errors }, } = useForm({ defaultValues: { role_id: "3", }, })
+    const selectedRoleId = useWatch({ control, name: "role_id" })
     const onSubmit = (data) => {
         console.log(data)
     }
-    useEffect(() =>{
+    const isStore = String(selectedRoleId) === "2";
+    useEffect(() => {
         api.get("/roles")
-        .then((response) => {
-            setRoles(response.data);
-            setRolesError("");
-        }).catch((error) => {
-            setRolesError(error.response?.data?.message ?? 'Roller yüklenemedi.')
-        })
-
-    }, [])
+            .then((response) => {
+                setRoles(response.data);
+                const customerRole = response.data.find((role) => role.code === "customer");
+                if (customerRole) {
+                    setValue("role_id", String(customerRole.id));
+                    setRolesError("");
+                } else {
+                    setRolesError("Customer rolü bulunamadı.");
+                }
+            }).catch((error) => {
+                setRolesError(error.response?.data?.message ?? 'Roller yüklenemedi.')
+            })
+    }, [setValue])
 
     return (
         <section className="flex flex-1 items-center justify-center bg-[#FAFAFA] px-4 py-12">
@@ -65,11 +89,90 @@ export default function SignupPage() {
                         })} />
                         {errors.passwordConfirm && <span>{errors.passwordConfirm.message}</span>}
                     </div>
-                    <select id="role_id" name="role_id" defaultValue="3" className="h-12 w-full cursor-pointer rounded border border-[#DDDDDD] bg-white px-3 text-sm text-[#252B42] focus:border-[#23A6F0] focus:outline-none focus:ring-2 focus:ring-[#23A6F0]">
-                        <option value="3">Customer</option>
-                        <option value="2">Store</option>
-                        <option value="1">Admin</option>
-                    </select>
+                    <div className="flex flex-col gap-2">
+                        <label htmlFor="role_id">Role</label>
+                        <select
+                            id="role_id"
+                            className="h-12 w-full cursor-pointer rounded border border-[#DDDDDD] bg-white px-3 text-sm text-[#252B42] focus:border-[#23A6F0] focus:outline-none focus:ring-2 focus:ring-[#23A6F0]"
+                            {...register("role_id", { required: "Rol seçimi zorunludur." })}
+                        >
+                            {roles.map((role) => (
+                                <option key={role.id} value={role.id}>{role.name}</option>
+                            ))}
+                        </select>
+                        {errors.role_id && <span>{errors.role_id.message}</span>}
+                        {rolesError && <span role="alert">{rolesError}</span>}
+                    </div>
+                    {isStore && (
+                        <div className="flex flex-col gap-5">
+                            <div className="flex flex-col gap-2">
+                                <label htmlFor="store-name">Store Name</label>
+                                <input
+                                    id="store-name"
+                                    type="text"
+                                    {...register("store.name", {
+                                        required: "Mağaza adı zorunludur.",
+                                        minLength: {
+                                            value: 3,
+                                            message: "Mağaza adı en az 3 karakter olmalıdır.",
+                                        },
+                                    })}
+                                />
+                                {errors.store?.name && <span>{errors.store.name.message}</span>}
+                            </div>
+                            <div className="flex flex-col gap-2">
+                                <label htmlFor="store-phone">Store Phone</label>
+                                <input
+                                    id="store-phone"
+                                    type="tel"
+                                    inputMode="tel"
+                                    placeholder="05XXXXXXXXX"
+                                    {...register("store.phone", {
+                                        required: "Telefon numarası zorunludur.",
+                                        pattern: {
+                                            value: /^(?:\+90|0)?[2-5]\d{9}$/,
+                                            message: "Geçerli bir Türkiye telefon numarası girin.",
+                                        },
+                                    })}
+                                />
+                                {errors.store?.phone && <span>{errors.store.phone.message}</span>}
+                            </div>
+                            <div className="flex flex-col gap-2">
+                                <label htmlFor="store-tax-no">Store Tax ID</label>
+                                <input
+                                    id="store-tax-no"
+                                    type="text"
+                                    placeholder="T1234V123456"
+                                    maxLength={12}
+                                    {...register("store.tax_no", {
+                                        required: "Vergi numarası zorunludur.",
+                                        pattern: {
+                                            value: /^T\d{4}V\d{6}$/,
+                                            message: "Vergi numarası TXXXXVXXXXXX biçiminde olmalıdır.",
+                                        },
+                                    })}
+                                />
+                                {errors.store?.tax_no && <span>{errors.store.tax_no.message}</span>}
+                            </div>
+                            <div className="flex flex-col gap-2">
+                                <label htmlFor="store-bank-account">Store Bank Account (IBAN)</label>
+                                <input
+                                    id="store-bank-account"
+                                    type="text"
+                                    inputMode="text"
+                                    placeholder="TR000000000000000000000000"
+                                    autoCapitalize="characters"
+                                    {...register("store.bank_account", {
+                                        required: "IBAN zorunludur.",
+                                        setValueAs: (value) => value.replace(/\s/g, "").toUpperCase(),
+                                        validate: (value) =>
+                                            isValidIban(value) || "Geçerli bir IBAN girin.",
+                                    })}
+                                />
+                                {errors.store?.bank_account && <span>{errors.store.bank_account.message}</span>}
+                            </div>
+                        </div>
+                    )}
 
                     <button
                         type="submit"
