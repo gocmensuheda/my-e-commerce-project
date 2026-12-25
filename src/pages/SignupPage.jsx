@@ -1,5 +1,7 @@
 import { useForm, useWatch } from "react-hook-form";
 import { useState, useEffect } from "react";
+import { useHistory } from "react-router-dom";
+import { toast } from "react-toastify";
 import api from '../api/axiosInstance'
 
 function isValidIban(value) {
@@ -20,14 +22,44 @@ function isValidIban(value) {
 }
 
 export default function SignupPage() {
+    const history = useHistory();
     const [roles, setRoles] = useState([]);
     const [rolesError, setRolesError] = useState("");
-    const { register, handleSubmit, getValues, setValue, control, formState: { errors }, } = useForm({ defaultValues: { role_id: "3", }, })
+    const [submitError, setSubmitError] = useState("");
+    const { register, handleSubmit, getValues, setValue, control, formState: { errors, isSubmitting }, } = useForm({ defaultValues: { role_id: "3", }, })
     const selectedRoleId = useWatch({ control, name: "role_id" })
-    const onSubmit = (data) => {
-        console.log(data)
-    }
     const isStore = String(selectedRoleId) === "2";
+    const onSubmit = async (data) => {
+        const payload = {
+            name: data.name.trim(),
+            email: data.email.trim(),
+            password: data.password,
+            role_id: Number(data.role_id),
+            ...(isStore ? {
+                store: {
+                    name: data.store.name.trim(),
+                    phone: data.store.phone.trim(),
+                    tax_no: data.store.tax_no.trim(),
+                    bank_account: data.store.bank_account.trim(),
+                },
+            }
+                : {}),
+        }
+        try {
+            if (submitError) setSubmitError("");
+            await api.post("/signup", payload);
+            toast.warn("Hesabınızı etkinleştirmek için e-postadaki bağlantıya tıklayın!");
+            history.goBack();
+        } catch (err) {
+            const code = err.response?.data?.code;
+            if (code === "23505" || err.response?.status === 409) {
+                setSubmitError("Bu e-posta veya kullanıcı adı zaten kayıtlı.");
+                return;
+            }
+            setSubmitError(err.response?.data?.message || "Kayıt sırasında bir hata oluştu.");
+        }
+    }
+
     useEffect(() => {
         api.get("/roles")
             .then((response) => {
@@ -45,143 +77,156 @@ export default function SignupPage() {
     }, [setValue])
 
     return (
-        <section className="flex flex-1 items-center justify-center bg-[#FAFAFA] px-4 py-12">
-            <div className="w-full max-w-lg rounded-lg bg-white p-6 shadow-sm md:p-8">
-                <header className="mb-8 text-center">
-                    <h1 className="text-3xl! font-bold! text-[#252B42]!">Create Account</h1>
-                    <p className="mt-2 text-sm text-[#737373]">Sign up for a new account</p>
-                </header>
+            <section className="flex flex-1 items-center justify-center bg-[#FAFAFA] px-4 py-12">
+                <div className="w-full max-w-lg rounded-lg bg-white p-6 shadow-sm md:p-8">
+                    <header className="mb-8 text-center">
+                        <h1 className="text-3xl! font-bold! text-[#252B42]!">Create Account</h1>
+                        <p className="mt-2 text-sm text-[#737373]">Sign up for a new account</p>
+                    </header>
 
-                <form className="flex flex-col gap-5" onSubmit={handleSubmit(onSubmit)}>
+                    <form className="flex flex-col gap-5" onSubmit={handleSubmit(onSubmit)}>
 
-                    <div className="flex flex-col gap-2">
-                        <label htmlFor="name">Name</label>
-                        <input id="name" type="text" {...register("name", {
-                            required: "İsim alanı zorunludur.",
-                            minLength: {
-                                value: 3,
-                                message: "İsim en az 3 karakter olmalıdır.",
-                            },
-                        })} />
-                        {errors.name && <span>{errors.name.message}</span>}
-                    </div>
-                    <div className="flex flex-col gap-2">
-                        <label htmlFor="email">Email</label>
-                        <input type="email" id="email" placeholder="ornek@mail.com" {...register("email", { required: "e-mail zorunlu", pattern: { value: /^\S+@\S+\.\S+$/, message: "geçerli bir e-mail giriniz." }, },)} />
-                        {errors.email && <span>{errors.email.message}</span>}
-                    </div>
-                    <div className="flex flex-col gap-2">
-                        <label htmlFor="password">Password</label>
-                        <input id="password" type="password" placeholder="••••••••" {...register("password", {
-                            required: "Şifre alanı zorunludur.",
-                            pattern: {
-                                value: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/,
-                                message: "Şifre en az 8 karakter; büyük/küçük harf, sayı ve özel karakter içermelidir.",
-                            },
-                        })} />
-                        {errors.password && <span>{errors.password.message}</span>}
-                    </div>
-                    <div className="flex flex-col gap-2">
-                        <label htmlFor="passwordConfirm">Confirm Password</label>
-                        <input id="passwordConfirm" type="password" placeholder="••••••••" {...register("passwordConfirm", {
-                            required: "Şifre tekrarı zorunludur.",
-                            validate: (value) => value === getValues("password") || "Şifreler eşleşmiyor.",
-                        })} />
-                        {errors.passwordConfirm && <span>{errors.passwordConfirm.message}</span>}
-                    </div>
-                    <div className="flex flex-col gap-2">
-                        <label htmlFor="role_id">Role</label>
-                        <select
-                            id="role_id"
-                            className="h-12 w-full cursor-pointer rounded border border-[#DDDDDD] bg-white px-3 text-sm text-[#252B42] focus:border-[#23A6F0] focus:outline-none focus:ring-2 focus:ring-[#23A6F0]"
-                            {...register("role_id", { required: "Rol seçimi zorunludur." })}
-                        >
-                            {roles.map((role) => (
-                                <option key={role.id} value={role.id}>{role.name}</option>
-                            ))}
-                        </select>
-                        {errors.role_id && <span>{errors.role_id.message}</span>}
-                        {rolesError && <span role="alert">{rolesError}</span>}
-                    </div>
-                    {isStore && (
-                        <div className="flex flex-col gap-5">
-                            <div className="flex flex-col gap-2">
-                                <label htmlFor="store-name">Store Name</label>
-                                <input
-                                    id="store-name"
-                                    type="text"
-                                    {...register("store.name", {
-                                        required: "Mağaza adı zorunludur.",
-                                        minLength: {
-                                            value: 3,
-                                            message: "Mağaza adı en az 3 karakter olmalıdır.",
-                                        },
-                                    })}
-                                />
-                                {errors.store?.name && <span>{errors.store.name.message}</span>}
-                            </div>
-                            <div className="flex flex-col gap-2">
-                                <label htmlFor="store-phone">Store Phone</label>
-                                <input
-                                    id="store-phone"
-                                    type="tel"
-                                    inputMode="tel"
-                                    placeholder="05XXXXXXXXX"
-                                    {...register("store.phone", {
-                                        required: "Telefon numarası zorunludur.",
-                                        pattern: {
-                                            value: /^(?:\+90|0)?[2-5]\d{9}$/,
-                                            message: "Geçerli bir Türkiye telefon numarası girin.",
-                                        },
-                                    })}
-                                />
-                                {errors.store?.phone && <span>{errors.store.phone.message}</span>}
-                            </div>
-                            <div className="flex flex-col gap-2">
-                                <label htmlFor="store-tax-no">Store Tax ID</label>
-                                <input
-                                    id="store-tax-no"
-                                    type="text"
-                                    placeholder="T1234V123456"
-                                    maxLength={12}
-                                    {...register("store.tax_no", {
-                                        required: "Vergi numarası zorunludur.",
-                                        pattern: {
-                                            value: /^T\d{4}V\d{6}$/,
-                                            message: "Vergi numarası TXXXXVXXXXXX biçiminde olmalıdır.",
-                                        },
-                                    })}
-                                />
-                                {errors.store?.tax_no && <span>{errors.store.tax_no.message}</span>}
-                            </div>
-                            <div className="flex flex-col gap-2">
-                                <label htmlFor="store-bank-account">Store Bank Account (IBAN)</label>
-                                <input
-                                    id="store-bank-account"
-                                    type="text"
-                                    inputMode="text"
-                                    placeholder="TR000000000000000000000000"
-                                    autoCapitalize="characters"
-                                    {...register("store.bank_account", {
-                                        required: "IBAN zorunludur.",
-                                        setValueAs: (value) => value.replace(/\s/g, "").toUpperCase(),
-                                        validate: (value) =>
-                                            isValidIban(value) || "Geçerli bir IBAN girin.",
-                                    })}
-                                />
-                                {errors.store?.bank_account && <span>{errors.store.bank_account.message}</span>}
-                            </div>
+                        <div className="flex flex-col gap-2">
+                            <label htmlFor="name">Name</label>
+                            <input id="name" type="text" {...register("name", {
+                                required: "İsim alanı zorunludur.",
+                                minLength: {
+                                    value: 3,
+                                    message: "İsim en az 3 karakter olmalıdır.",
+                                },
+                            })} />
+                            {errors.name && <span>{errors.name.message}</span>}
                         </div>
-                    )}
+                        <div className="flex flex-col gap-2">
+                            <label htmlFor="email">Email</label>
+                            <input type="email" id="email" placeholder="ornek@mail.com" {...register("email", { required: "e-mail zorunlu", pattern: { value: /^\S+@\S+\.\S+$/, message: "geçerli bir e-mail giriniz." }, },)} />
+                            {errors.email && <span>{errors.email.message}</span>}
+                        </div>
+                        <div className="flex flex-col gap-2">
+                            <label htmlFor="password">Password</label>
+                            <input id="password" type="password" placeholder="••••••••" {...register("password", {
+                                required: "Şifre alanı zorunludur.",
+                                pattern: {
+                                    value: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/,
+                                    message: "Şifre en az 8 karakter; büyük/küçük harf, sayı ve özel karakter içermelidir.",
+                                },
+                            })} />
+                            {errors.password && <span>{errors.password.message}</span>}
+                        </div>
+                        <div className="flex flex-col gap-2">
+                            <label htmlFor="passwordConfirm">Confirm Password</label>
+                            <input id="passwordConfirm" type="password" placeholder="••••••••" {...register("passwordConfirm", {
+                                required: "Şifre tekrarı zorunludur.",
+                                validate: (value) => value === getValues("password") || "Şifreler eşleşmiyor.",
+                            })} />
+                            {errors.passwordConfirm && <span>{errors.passwordConfirm.message}</span>}
+                        </div>
+                        <div className="flex flex-col gap-2">
+                            <label htmlFor="role_id">Role</label>
+                            <select
+                                id="role_id"
+                                className="h-12 w-full cursor-pointer rounded border border-[#DDDDDD] bg-white px-3 text-sm text-[#252B42] focus:border-[#23A6F0] focus:outline-none focus:ring-2 focus:ring-[#23A6F0]"
+                                {...register("role_id", { required: "Rol seçimi zorunludur." })}
+                            >
+                                {roles.map((role) => (
+                                    <option key={role.id} value={role.id}>{role.name}</option>
+                                ))}
+                            </select>
+                            {errors.role_id && <span>{errors.role_id.message}</span>}
+                            {rolesError && <span role="alert">{rolesError}</span>}
+                        </div>
+                        {isStore && (
+                            <div className="flex flex-col gap-5">
+                                <div className="flex flex-col gap-2">
+                                    <label htmlFor="store-name">Store Name</label>
+                                    <input
+                                        id="store-name"
+                                        type="text"
+                                        {...register("store.name", {
+                                            required: "Mağaza adı zorunludur.",
+                                            minLength: {
+                                                value: 3,
+                                                message: "Mağaza adı en az 3 karakter olmalıdır.",
+                                            },
+                                        })}
+                                    />
+                                    {errors.store?.name && <span>{errors.store.name.message}</span>}
+                                </div>
+                                <div className="flex flex-col gap-2">
+                                    <label htmlFor="store-phone">Store Phone</label>
+                                    <input
+                                        id="store-phone"
+                                        type="tel"
+                                        inputMode="tel"
+                                        placeholder="05XXXXXXXXX"
+                                        {...register("store.phone", {
+                                            required: "Telefon numarası zorunludur.",
+                                            pattern: {
+                                                value: /^(?:\+90|0)?[2-5]\d{9}$/,
+                                                message: "Geçerli bir Türkiye telefon numarası girin.",
+                                            },
+                                        })}
+                                    />
+                                    {errors.store?.phone && <span>{errors.store.phone.message}</span>}
+                                </div>
+                                <div className="flex flex-col gap-2">
+                                    <label htmlFor="store-tax-no">Store Tax ID</label>
+                                    <input
+                                        id="store-tax-no"
+                                        type="text"
+                                        placeholder="T1234V123456"
+                                        maxLength={12}
+                                        {...register("store.tax_no", {
+                                            required: "Vergi numarası zorunludur.",
+                                            pattern: {
+                                                value: /^T\d{4}V\d{6}$/,
+                                                message: "Vergi numarası TXXXXVXXXXXX biçiminde olmalıdır.",
+                                            },
+                                        })}
+                                    />
+                                    {errors.store?.tax_no && <span>{errors.store.tax_no.message}</span>}
+                                </div>
+                                <div className="flex flex-col gap-2">
+                                    <label htmlFor="store-bank-account">Store Bank Account (IBAN)</label>
+                                    <input
+                                        id="store-bank-account"
+                                        type="text"
+                                        inputMode="text"
+                                        placeholder="TR000000000000000000000000"
+                                        autoCapitalize="characters"
+                                        {...register("store.bank_account", {
+                                            required: "IBAN zorunludur.",
+                                            setValueAs: (value) => value.replace(/\s/g, "").toUpperCase(),
+                                            validate: (value) =>
+                                                isValidIban(value) || "Geçerli bir IBAN girin.",
+                                        })}
+                                    />
+                                    {errors.store?.bank_account && <span>{errors.store.bank_account.message}</span>}
+                                </div>
+                            </div>
+                        )}
 
-                    <button
-                        type="submit"
-                        className="h-12 rounded bg-[#23A6F0] font-bold text-white"
-                    >
-                        Sign Up
-                    </button>
-                </form>
-            </div>
-        </section>
+                        {submitError && (
+                            <p className="text-sm text-red-600" role="alert">
+                                {submitError}
+                            </p>
+                        )}
+
+                        <button
+                            type="submit"
+                            disabled={isSubmitting}
+                            className="flex h-12 items-center justify-center gap-2 rounded bg-[#23A6F0] font-bold text-white disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                            {isSubmitting && (
+                                <span
+                                    aria-hidden="true"
+                                    className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
+                                />
+                            )}
+                            {isSubmitting ? "Signing up..." : "Sign Up"}
+                        </button>
+                    </form>
+                </div>
+            </section>
     )
 }
