@@ -1,5 +1,5 @@
-import { setRoles } from "./clientActions";
-import axiosInstance from "../../api/axiosInstance";
+import { setRoles } from "../clientActions";
+import axiosInstance from "../../../api/axiosInstance";
  export const getRoles = () => async (dispatch, getState) => {
     const currentRoles = getState().client.roles;
 
