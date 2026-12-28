@@ -5,6 +5,7 @@ import ShopPage from '../pages/ShopPage'
 import Contact from '../pages/Contact'
 import TeamPage from '../pages/TeamPage'
 import AboutPage from '../pages/AboutPage'
+import SignupPage from '../pages/SignupPage'
 
 export default function PageContent() {
   return (
@@ -16,6 +17,7 @@ export default function PageContent() {
         <Route exact path="/contact" component={Contact} />
         <Route exact path="/team" component={TeamPage} />
         <Route exact path="/about" component={AboutPage} />
+        <Route exact path="/signup" component={SignupPage} />
       </Switch>
     </main>
   )
