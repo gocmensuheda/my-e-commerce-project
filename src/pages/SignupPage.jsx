@@ -87,42 +87,42 @@ export default function SignupPage() {
                     <form className="flex flex-col gap-5" onSubmit={handleSubmit(onSubmit)}>
 
                         <div className="flex flex-col gap-2">
-                            <label htmlFor="name">Name</label>
-                            <input id="name" type="text" {...register("name", {
+                            <label htmlFor="name" className="text-sm font-medium text-[#252B42]">Name</label>
+                            <input id="name" type="text" className="h-12 w-full rounded border border-[#DDDDDD] bg-white px-3 text-sm text-[#252B42] placeholder:text-[#9CA3AF] focus:border-[#23A6F0] focus:outline-none focus:ring-2 focus:ring-[#23A6F0]" {...register("name", {
                                 required: "İsim alanı zorunludur.",
                                 minLength: {
                                     value: 3,
                                     message: "İsim en az 3 karakter olmalıdır.",
                                 },
                             })} />
-                            {errors.name && <span>{errors.name.message}</span>}
+                            {errors.name && <span className="text-xs text-red-600">{errors.name.message}</span>}
                         </div>
                         <div className="flex flex-col gap-2">
-                            <label htmlFor="email">Email</label>
-                            <input type="email" id="email" placeholder="ornek@mail.com" {...register("email", { required: "e-mail zorunlu", pattern: { value: /^\S+@\S+\.\S+$/, message: "geçerli bir e-mail giriniz." }, },)} />
-                            {errors.email && <span>{errors.email.message}</span>}
+                            <label htmlFor="email" className="text-sm font-medium text-[#252B42]">Email</label>
+                            <input type="email" id="email" placeholder="ornek@mail.com" className="h-12 w-full rounded border border-[#DDDDDD] bg-white px-3 text-sm text-[#252B42] placeholder:text-[#9CA3AF] focus:border-[#23A6F0] focus:outline-none focus:ring-2 focus:ring-[#23A6F0]" {...register("email", { required: "e-mail zorunlu", pattern: { value: /^\S+@\S+\.\S+$/, message: "geçerli bir e-mail giriniz." }, },)} />
+                            {errors.email && <span className="text-xs text-red-600">{errors.email.message}</span>}
                         </div>
                         <div className="flex flex-col gap-2">
-                            <label htmlFor="password">Password</label>
-                            <input id="password" type="password" placeholder="••••••••" {...register("password", {
+                            <label htmlFor="password" className="text-sm font-medium text-[#252B42]">Password</label>
+                            <input id="password" type="password" placeholder="••••••••" className="h-12 w-full rounded border border-[#DDDDDD] bg-white px-3 text-sm text-[#252B42] placeholder:text-[#9CA3AF] focus:border-[#23A6F0] focus:outline-none focus:ring-2 focus:ring-[#23A6F0]" {...register("password", {
                                 required: "Şifre alanı zorunludur.",
                                 pattern: {
                                     value: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/,
                                     message: "Şifre en az 8 karakter; büyük/küçük harf, sayı ve özel karakter içermelidir.",
                                 },
                             })} />
-                            {errors.password && <span>{errors.password.message}</span>}
+                            {errors.password && <span className="text-xs text-red-600">{errors.password.message}</span>}
                         </div>
                         <div className="flex flex-col gap-2">
-                            <label htmlFor="passwordConfirm">Confirm Password</label>
-                            <input id="passwordConfirm" type="password" placeholder="••••••••" {...register("passwordConfirm", {
+                            <label htmlFor="passwordConfirm" className="text-sm font-medium text-[#252B42]">Confirm Password</label>
+                            <input id="passwordConfirm" type="password" placeholder="••••••••" className="h-12 w-full rounded border border-[#DDDDDD] bg-white px-3 text-sm text-[#252B42] placeholder:text-[#9CA3AF] focus:border-[#23A6F0] focus:outline-none focus:ring-2 focus:ring-[#23A6F0]" {...register("passwordConfirm", {
                                 required: "Şifre tekrarı zorunludur.",
                                 validate: (value) => value === getValues("password") || "Şifreler eşleşmiyor.",
                             })} />
-                            {errors.passwordConfirm && <span>{errors.passwordConfirm.message}</span>}
+                            {errors.passwordConfirm && <span className="text-xs text-red-600">{errors.passwordConfirm.message}</span>}
                         </div>
                         <div className="flex flex-col gap-2">
-                            <label htmlFor="role_id">Role</label>
+                            <label htmlFor="role_id" className="text-sm font-medium text-[#252B42]">Role</label>
                             <select
                                 id="role_id"
                                 className="h-12 w-full cursor-pointer rounded border border-[#DDDDDD] bg-white px-3 text-sm text-[#252B42] focus:border-[#23A6F0] focus:outline-none focus:ring-2 focus:ring-[#23A6F0]"
@@ -132,16 +132,17 @@ export default function SignupPage() {
                                     <option key={role.id} value={role.id}>{role.name}</option>
                                 ))}
                             </select>
-                            {errors.role_id && <span>{errors.role_id.message}</span>}
-                            {rolesError && <span role="alert">{rolesError}</span>}
+                            {errors.role_id && <span className="text-xs text-red-600">{errors.role_id.message}</span>}
+                            {rolesError && <span role="alert" className="text-xs text-red-600">{rolesError}</span>}
                         </div>
                         {isStore && (
                             <div className="flex flex-col gap-5">
                                 <div className="flex flex-col gap-2">
-                                    <label htmlFor="store-name">Store Name</label>
+                                    <label htmlFor="store-name" className="text-sm font-medium text-[#252B42]">Store Name</label>
                                     <input
                                         id="store-name"
                                         type="text"
+                                        className="h-12 w-full rounded border border-[#DDDDDD] bg-white px-3 text-sm text-[#252B42] placeholder:text-[#9CA3AF] focus:border-[#23A6F0] focus:outline-none focus:ring-2 focus:ring-[#23A6F0]"
                                         {...register("store.name", {
                                             required: "Mağaza adı zorunludur.",
                                             minLength: {
@@ -150,15 +151,16 @@ export default function SignupPage() {
                                             },
                                         })}
                                     />
-                                    {errors.store?.name && <span>{errors.store.name.message}</span>}
+                                    {errors.store?.name && <span className="text-xs text-red-600">{errors.store.name.message}</span>}
                                 </div>
                                 <div className="flex flex-col gap-2">
-                                    <label htmlFor="store-phone">Store Phone</label>
+                                    <label htmlFor="store-phone" className="text-sm font-medium text-[#252B42]">Store Phone</label>
                                     <input
                                         id="store-phone"
                                         type="tel"
                                         inputMode="tel"
                                         placeholder="05XXXXXXXXX"
+                                        className="h-12 w-full rounded border border-[#DDDDDD] bg-white px-3 text-sm text-[#252B42] placeholder:text-[#9CA3AF] focus:border-[#23A6F0] focus:outline-none focus:ring-2 focus:ring-[#23A6F0]"
                                         {...register("store.phone", {
                                             required: "Telefon numarası zorunludur.",
                                             pattern: {
@@ -167,15 +169,16 @@ export default function SignupPage() {
                                             },
                                         })}
                                     />
-                                    {errors.store?.phone && <span>{errors.store.phone.message}</span>}
+                                    {errors.store?.phone && <span className="text-xs text-red-600">{errors.store.phone.message}</span>}
                                 </div>
                                 <div className="flex flex-col gap-2">
-                                    <label htmlFor="store-tax-no">Store Tax ID</label>
+                                    <label htmlFor="store-tax-no" className="text-sm font-medium text-[#252B42]">Store Tax ID</label>
                                     <input
                                         id="store-tax-no"
                                         type="text"
                                         placeholder="T1234V123456"
                                         maxLength={12}
+                                        className="h-12 w-full rounded border border-[#DDDDDD] bg-white px-3 text-sm text-[#252B42] placeholder:text-[#9CA3AF] focus:border-[#23A6F0] focus:outline-none focus:ring-2 focus:ring-[#23A6F0]"
                                         {...register("store.tax_no", {
                                             required: "Vergi numarası zorunludur.",
                                             pattern: {
@@ -184,16 +187,17 @@ export default function SignupPage() {
                                             },
                                         })}
                                     />
-                                    {errors.store?.tax_no && <span>{errors.store.tax_no.message}</span>}
+                                    {errors.store?.tax_no && <span className="text-xs text-red-600">{errors.store.tax_no.message}</span>}
                                 </div>
                                 <div className="flex flex-col gap-2">
-                                    <label htmlFor="store-bank-account">Store Bank Account (IBAN)</label>
+                                    <label htmlFor="store-bank-account" className="text-sm font-medium text-[#252B42]">Store Bank Account (IBAN)</label>
                                     <input
                                         id="store-bank-account"
                                         type="text"
                                         inputMode="text"
                                         placeholder="TR000000000000000000000000"
                                         autoCapitalize="characters"
+                                        className="h-12 w-full rounded border border-[#DDDDDD] bg-white px-3 text-sm text-[#252B42] placeholder:text-[#9CA3AF] focus:border-[#23A6F0] focus:outline-none focus:ring-2 focus:ring-[#23A6F0]"
                                         {...register("store.bank_account", {
                                             required: "IBAN zorunludur.",
                                             setValueAs: (value) => value.replace(/\s/g, "").toUpperCase(),
@@ -201,7 +205,7 @@ export default function SignupPage() {
                                                 isValidIban(value) || "Geçerli bir IBAN girin.",
                                         })}
                                     />
-                                    {errors.store?.bank_account && <span>{errors.store.bank_account.message}</span>}
+                                    {errors.store?.bank_account && <span className="text-xs text-red-600">{errors.store.bank_account.message}</span>}
                                 </div>
                             </div>
                         )}
