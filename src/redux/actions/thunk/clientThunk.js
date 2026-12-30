@@ -1,7 +1,7 @@
 import { setRoles } from "../clientActions";
 import { toast } from "react-toastify";
 import axiosInstance from "../../../api/axiosInstance";
-import { setUser } from "./clientActions";
+import { setUser } from "../clientActions";
 
 export const getRoles = () => async (dispatch, getState) => {
     const currentRoles = getState().client.roles;

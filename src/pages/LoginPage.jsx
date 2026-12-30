@@ -1,6 +1,13 @@
 import { useForm } from "react-hook-form";
+import { loginUser } from "../redux/actions/thunk/clientThunk";
+import { useDispatch } from "react-redux";
+import { useHistory, useLocation } from "react-router-dom";
 
 export default function LoginPage() {
+    const dispatch = useDispatch();
+    const history = useHistory();
+    const location = useLocation();
+
     const {
         register,
         handleSubmit,
@@ -13,9 +20,14 @@ export default function LoginPage() {
         },
     });
 
-    const onSubmit = (data) => {
-        console.log("Form data:", data);
-    };
+    const onSubmit = async (data) => {
+    const { email, password, rememberMe } = data;
+    await dispatch(
+            loginUser({ email, password }, rememberMe, () => {
+                history.replace(location.state?.from || "/");
+            })
+        );
+};
 
     return (
         <section className="flex flex-1 items-center justify-center bg-[#FAFAFA] px-4 py-12">
@@ -34,7 +46,7 @@ export default function LoginPage() {
                             placeholder="name@example.com"
                             className="h-12 w-full rounded border border-[#DDDDDD] bg-white px-3 text-sm text-[#252B42] placeholder:text-[#9CA3AF] focus:border-[#23A6F0] focus:outline-none focus:ring-2 focus:ring-[#23A6F0]"
                             {...register("email", {
-                                required: "Email alan� zorunludur.",
+                                required: "Email alanı zorunludur.",
                                 pattern: {
                                     value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
                                     message: "Geçerli bir email adresi giriniz.",
@@ -73,7 +85,7 @@ export default function LoginPage() {
                         disabled={isSubmitting}
                         className="mt-2 flex h-12 w-full items-center justify-center rounded bg-[#23A6F0] font-bold text-white transition-colors hover:bg-[#1a8ad4] disabled:opacity-50"
                     >
-                        Login
+                        {isSubmitting ? "Logging in..." : "Login"}
                     </button>
                 </form>
             </div>
