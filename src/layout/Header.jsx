@@ -1,4 +1,4 @@
-import { Heart, Mail, Menu, Phone, Search, ShoppingCart, UserRound, X } from 'lucide-react'
+import { Heart, LogOut, Mail, Menu, Phone, Search, ShoppingCart, UserRound, X } from 'lucide-react'
 import { useState } from 'react'
 import {
     FaFacebookF,
@@ -7,9 +7,20 @@ import {
     FaYoutube,
 } from 'react-icons/fa'
 import { Link } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import Gravatar from "react-gravatar";
+import { setUser } from "../redux/actions/clientActions";
 
 export default function Header() {
-    const [isMenuOpen, setIsMenuOpen] = useState(false)
+    const user = useSelector((state) => state.client.user);
+    const dispatch = useDispatch();
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+    const handleLogout = () => {
+        localStorage.removeItem("token");
+        dispatch(setUser({}));
+        window.location.assign("/");
+    };
 
     return (
         <header className="w-full bg-white text-[#252B42]">
@@ -34,6 +45,7 @@ export default function Header() {
                     <a href="#twitter" aria-label="Twitter"><FaTwitter className="h-3 w-3" /></a>
                 </div>
             </div>
+
             {/* alt kısım */}
             <div className="flex w-full flex-col items-center px-9 py-4 md:flex-row md:flex-nowrap md:gap-x-6 md:px-4 lg:gap-x-[119px] lg:px-8">
                 <div className="flex w-full items-center justify-between md:w-auto">
@@ -60,6 +72,7 @@ export default function Header() {
                         </button>
                     </div>
                 </div>
+
                 <nav aria-label="Primary navigation" className="mt-4 w-full md:mt-0 md:w-auto">
                     <ul
                         id="mobile-navigation"
@@ -102,20 +115,49 @@ export default function Header() {
                         </li>
                     </ul>
                 </nav>
-                <div className="hidden items-center gap-2 text-[#23A6F0] md:ml-auto md:flex">
-                    <UserRound aria-hidden="true" className="h-4 w-4" />
-                    <Link to="/login" className="hover:underline">Login</Link>
-                    <span>/</span>
-                    <Link to="/signup" className="hover:underline">Register</Link>
-                    <button type="button" aria-label="Search" className="ml-2">
-                        <Search aria-hidden="true" className="h-4 w-4" />
-                    </button>
-                    <Link to="/" aria-label="Cart">
-                        <ShoppingCart aria-hidden="true" className="h-4 w-4" />
-                    </Link>
-                    <Link to="/" aria-label="Favorites">
-                        <Heart aria-hidden="true" className="h-4 w-4" />
-                    </Link>
+
+                <div className="mt-4 flex items-center gap-3 md:mt-0 md:ml-auto">
+                    {user?.email ? (
+                        <div className="flex items-center gap-2">
+                            <div className="h-8 w-8 overflow-hidden rounded-full">
+                                <Gravatar
+                                    email={user.email}
+                                    size={32}
+                                    default="identicon"
+                                    className="h-8 w-8 object-cover"
+                                />
+                            </div>
+                            <span className="text-sm font-medium">{user.name || user.email}</span>
+                            <button
+                                type="button"
+                                onClick={handleLogout}
+                                className="ml-2 flex items-center gap-1 text-xs font-medium text-red-500 hover:underline"
+                                title="Çıkış Yap"
+                            >
+                                <LogOut className="h-4 w-4" />
+                                <span>Çıkış</span>
+                            </button>
+                        </div>
+                    ) : (
+                        <div className="hidden items-center gap-2 text-[#23A6F0] md:flex">
+                            <UserRound aria-hidden="true" className="h-4 w-4" />
+                            <Link to="/login" className="hover:underline">Login</Link>
+                            <span>/</span>
+                            <Link to="/signup" className="hover:underline">Register</Link>
+                        </div>
+                    )}
+
+                    <div className="hidden items-center gap-2 text-[#23A6F0] md:flex">
+                        <button type="button" aria-label="Search" className="ml-2">
+                            <Search aria-hidden="true" className="h-4 w-4" />
+                        </button>
+                        <Link to="/" aria-label="Cart">
+                            <ShoppingCart aria-hidden="true" className="h-4 w-4" />
+                        </Link>
+                        <Link to="/" aria-label="Favorites">
+                            <Heart aria-hidden="true" className="h-4 w-4" />
+                        </Link>
+                    </div>
                 </div>
             </div>
         </header>
