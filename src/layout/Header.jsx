@@ -1,5 +1,5 @@
 import { Heart, LogOut, Mail, Menu, Phone, Search, ShoppingCart, UserRound, X } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
     FaFacebookF,
     FaInstagram,
@@ -15,12 +15,37 @@ export default function Header() {
     const user = useSelector((state) => state.client.user);
     const dispatch = useDispatch();
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+    const userMenuRef = useRef(null);
 
     const handleLogout = () => {
         localStorage.removeItem("token");
         dispatch(setUser({}));
+        setIsUserMenuOpen(false);
         window.location.assign("/");
     };
+
+    useEffect(() => {
+        const handleOutsideClick = (event) => {
+            if (userMenuRef.current && !userMenuRef.current.contains(event.target)) {
+                setIsUserMenuOpen(false);
+            }
+        };
+
+        const handleKeyDown = (event) => {
+            if (event.key === "Escape") {
+                setIsUserMenuOpen(false);
+            }
+        };
+
+        document.addEventListener("mousedown", handleOutsideClick);
+        document.addEventListener("keydown", handleKeyDown);
+
+        return () => {
+            document.removeEventListener("mousedown", handleOutsideClick);
+            document.removeEventListener("keydown", handleKeyDown);
+        };
+    }, []);
 
     return (
         <header className="w-full bg-white text-[#252B42]">
@@ -118,25 +143,43 @@ export default function Header() {
 
                 <div className="mt-4 flex items-center gap-3 md:mt-0 md:ml-auto">
                     {user?.email ? (
-                        <div className="flex items-center gap-2">
-                            <div className="h-8 w-8 overflow-hidden rounded-full">
-                                <Gravatar
-                                    email={user.email}
-                                    size={32}
-                                    default="identicon"
-                                    className="h-8 w-8 object-cover"
-                                />
-                            </div>
-                            <span className="text-sm font-medium">{user.name || user.email}</span>
+                        <div ref={userMenuRef} className="group relative flex items-center gap-2">
                             <button
                                 type="button"
-                                onClick={handleLogout}
-                                className="ml-2 flex items-center gap-1 text-xs font-medium text-red-500 hover:underline"
-                                title="Çıkış Yap"
+                                onClick={() => setIsUserMenuOpen((prev) => !prev)}
+                                aria-expanded={isUserMenuOpen}
+                                aria-haspopup="menu"
+                                className="flex items-center gap-2 rounded-full focus:outline-none focus:ring-2 focus:ring-[#23A6F0]"
                             >
-                                <LogOut className="h-4 w-4" />
-                                <span>Çıkış</span>
+                                <span className="h-8 w-8 overflow-hidden rounded-full border border-slate-200">
+                                    <Gravatar
+                                        email={user.email}
+                                        size={32}
+                                        default="identicon"
+                                        className="h-8 w-8 object-cover"
+                                    />
+                                </span>
+                                <span className="text-sm font-medium">{user.name || user.email}</span>
                             </button>
+
+                            <div
+                                role="menu"
+                                className={`absolute right-0 top-full z-30 mt-2 w-36 rounded-md border border-slate-200 bg-white py-1 shadow-lg transition-all duration-150 ${
+                                    isUserMenuOpen
+                                        ? "visible opacity-100"
+                                        : "invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100"
+                                }`}
+                            >
+                                <button
+                                    type="button"
+                                    role="menuitem"
+                                    onClick={handleLogout}
+                                    className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-red-500 hover:bg-red-50"
+                                >
+                                    <LogOut className="h-4 w-4" />
+                                    <span>Çıkış Yap</span>
+                                </button>
+                            </div>
                         </div>
                     ) : (
                         <div className="hidden items-center gap-2 text-[#23A6F0] md:flex">
