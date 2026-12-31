@@ -2,6 +2,7 @@ import { setRoles } from "../clientActions";
 import { toast } from "react-toastify";
 import axiosInstance from "../../../api/axiosInstance";
 import { setUser } from "../clientActions";
+import api from "../../../api/axiosInstance";
 
 export const getRoles = () => async (dispatch, getState) => {
     const currentRoles = getState().client.roles;
@@ -37,3 +38,28 @@ export const loginUser = (credantials, rememberMe, onSuccess) => async (dispatch
     }
 
 }
+
+export const verifyToken = () => async (dispatch) => {
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+        delete api.defaults.headers.common["Authorization"];
+        return;
+    }
+
+    api.defaults.headers.common["Authorization"] = token;
+
+    try {
+        const { data } = await api.get("/verify");
+
+        dispatch(setUser(data));
+        if (data.token) {
+            localStorage.setItem("token", data.token);
+            api.defaults.headers.common["Authorization"] = data.token;
+        }
+    } catch {
+        localStorage.removeItem("token");
+        delete api.defaults.headers.common["Authorization"];
+        dispatch(setUser({}));
+    }
+};
